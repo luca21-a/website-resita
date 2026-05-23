@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sushi Love – Restaurant Japonez | Reșița</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script>
+        // ─── SETEAZĂ false ca să dezactivezi parola complet ───
+        const PAROLA_ACTIVA = true;
+        // ─────────────────────────────────────────────────────
+        const PAROLA = "sushiloveresita2000.x";
+    </script>
+    <style>
+        :root {
+            --black: #080808;
+            --deep: #100c0c;
+            --red: #b5192b;
+            --red-light: #d42033;
+            --gold: #c9a84c;
+            --gold-light: #e8c97a;
+            --cream: #f5efe6;
+            --cream-dim: #d4c9b8;
+            --white: #faf8f4;
+            --gray: #6b6159;
+        }
+
+        /* ─── PASSWORD GATE ─── */
+        #gate {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #gate::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                    radial-gradient(ellipse 60% 50% at 50% 60%, rgba(181,25,43,0.1) 0%, transparent 65%),
+                    radial-gradient(ellipse 40% 30% at 30% 20%, rgba(201,168,76,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        #gate.hide {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+        .gate-lock {
+            font-size: 3.2rem;
+            margin-bottom: 28px;
+            animation: lockPulse 2.5s ease-in-out infinite;
+        }
+        @keyframes lockPulse {
+            0%,100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(201,168,76,0.2)); }
+            50%      { transform: scale(1.07); filter: drop-shadow(0 0 26px rgba(201,168,76,0.5)); }
+        }
+        .gate-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 300;
+            color: var(--white);
+            margin-bottom: 8px;
+            letter-spacing: 0.04em;
+        }
+        .gate-title span { font-style: italic; color: var(--red); }
+        .gate-sub {
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 44px;
+        }
+        .gate-input-wrap {
+            display: flex;
+            align-items: stretch;
+            width: 340px;
+            max-width: 90vw;
+            border: 1px solid rgba(201,168,76,0.3);
+            background: rgba(255,255,255,0.03);
+            transition: border-color 0.3s;
+        }
+        .gate-input-wrap:focus-within { border-color: var(--gold); }
+        .gate-input-wrap.error { border-color: var(--red); animation: shake 0.4s ease; }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20%      { transform: translateX(-8px); }
+            40%      { transform: translateX(8px); }
+            60%      { transform: translateX(-5px); }
+            80%      { transform: translateX(5px); }
+        }
+        #gate-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 14px 18px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            color: var(--white);
+            letter-spacing: 0.06em;
+        }
+        #gate-input::placeholder { color: var(--gray); }
+        #gate-btn {
+            background: none;
+            border: none;
+            border-left: 1px solid rgba(201,168,76,0.2);
+            padding: 0 18px;
+            cursor: pointer;
+            color: var(--gold);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            transition: background 0.2s, color 0.2s;
+        }
+        #gate-btn:hover { background: rgba(201,168,76,0.08); color: var(--white); }
+        .gate-error {
+            margin-top: 14px;
+            font-size: 0.75rem;
+            color: var(--red);
+            letter-spacing: 0.1em;
+            opacity: 0;
+            transition: opacity 0.3s;
+            height: 18px;
+        }
+        .gate-error.show { opacity: 1; }
+        .gate-jp {
+            margin-top: 70px;
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.9rem;
+            color: var(--gold);
+            opacity: 0.18;
+            letter-spacing: 0.4em;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--black);
+            color: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        /* ─── NOISE OVERLAY ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.028;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ─── NAV ─── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 60px;
+            background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+            transition: background 0.4s;
+        }
+        nav.scrolled { background: rgba(8,8,8,0.97); }
+
+        .nav-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: var(--white);
+            text-decoration: none;
+        }
+        .nav-logo span { color: var(--red); }
+
+        .nav-links { display: flex; gap: 40px; list-style: none; }
+        .nav-links a {
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--cream-dim);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+
+        .nav-cta {
+            background: var(--red);
+            color: var(--white) !important;
+            padding: 10px 24px;
+            border-radius: 2px;
+            transition: background 0.3s !important;
+        }
+        .nav-cta:hover { background: var(--red-light) !important; color: var(--white) !important; }
+
+        /* ─── HERO ─── */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                    radial-gradient(ellipse 60% 80% at 70% 50%, rgba(181,25,43,0.12) 0%, transparent 60%),
+                    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.06) 0%, transparent 50%),
+                    var(--black);
+        }
+
+        /* Japanese wave pattern */
+        .hero-waves {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 300px;
+            opacity: 0.04;
+            background-image: repeating-radial-gradient(circle at 0 100%, transparent 0, transparent 30px, rgba(201,168,76,1) 30px, rgba(201,168,76,1) 31px);
+            mask-image: linear-gradient(to top, black 0%, transparent 100%);
+        }
+
+        /* Vertical Japanese text decoration */
+        .hero-jp {
+            position: absolute;
+            right: 80px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Noto Serif JP', serif;
+            font-weight: 200;
+            font-size: 1.1rem;
+            writing-mode: vertical-rl;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            opacity: 0.35;
+            animation: fadeIn 2s ease forwards;
+        }
+
+        .hero-jp-left {
+            left: 80px;
+            right: auto;
+            opacity: 0.15;
+            font-size: 0.9rem;
+            color: var(--cream-dim);
+        }
+
+        .hero-content {
+            position: relative;
+            text-align: center;
+            animation: heroIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            border-top: 1px solid var(--gold);
+            border-bottom: 1px solid var(--gold);
+            padding: 6px 20px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(4rem, 10vw, 8rem);
+            font-weight: 300;
+            line-height: 0.9;
+            letter-spacing: -0.01em;
+            margin-bottom: 8px;
+        }
+        .hero-title .line1 { display: block; color: var(--white); }
+        .hero-title .line2 {
+            display: block;
+            font-style: italic;
+            color: var(--red);
+            margin-left: 0.15em;
+        }
+
+        .hero-sub {
+            font-family: 'Noto Serif JP', serif;
+            font-weight: 200;
+            font-size: 1rem;
+            color: var(--gold);
+            letter-spacing: 0.4em;
+            margin-top: 20px;
+            margin-bottom: 50px;
+            opacity: 0.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: var(--red);
+            color: var(--white);
+            padding: 14px 40px;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            display: inline-block;
+        }
+        .btn-primary:hover { background: var(--red-light); transform: translateY(-2px); }
+
+        .btn-ghost {
+            color: var(--cream-dim);
+            padding: 14px 40px;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: 1px solid rgba(212,201,184,0.3);
+            transition: border-color 0.3s, color 0.3s, transform 0.2s;
+            display: inline-block;
+        }
+        .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+        /* Rating badge */
+        .hero-rating {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: fadeInUp 1.5s 0.5s ease both;
+        }
+        .hero-rating .stars { color: var(--gold); font-size: 1rem; letter-spacing: 2px; }
+        .hero-rating .score {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: var(--white);
+        }
+        .hero-rating .count {
+            font-size: 0.75rem;
+            color: var(--gray);
+            letter-spacing: 0.08em;
+        }
+
+        /* Scroll cue */
+        .scroll-cue {
+            position: absolute;
+            bottom: 60px;
+            right: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.4;
+            animation: fadeIn 2s 1s both;
+        }
+        .scroll-cue span {
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            color: var(--cream-dim);
+        }
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollLine 2s 1s infinite;
+        }
+
+        /* ─── DIVIDER ─── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 0 80px;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+        .divider-line { flex: 1; height: 1px; background: rgba(201,168,76,0.2); }
+        .divider-icon { color: var(--gold); opacity: 0.6; font-size: 1.2rem; }
+
+        /* ─── SECTIONS ─── */
+        section { padding: 120px 0; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 60px;
+        }
+
+        .section-label {
+            font-size: 0.68rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.4rem, 5vw, 4rem);
+            font-weight: 300;
+            line-height: 1.05;
+            color: var(--white);
+        }
+        .section-title em { font-style: italic; color: var(--red); }
+
+        /* ─── ABOUT ─── */
+        .about { background: var(--deep); }
+        .about-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            align-items: center;
+        }
+
+        .about-visual {
+            position: relative;
+        }
+        .about-frame {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: linear-gradient(135deg, rgba(181,25,43,0.15), rgba(201,168,76,0.08));
+            border: 1px solid rgba(201,168,76,0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .about-frame::before {
+            content: '寿司';
+            font-family: 'Noto Serif JP', serif;
+            font-size: 9rem;
+            font-weight: 200;
+            color: var(--red);
+            opacity: 0.12;
+            position: absolute;
+        }
+        .about-frame-inner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px;
+        }
+        .about-frame-inner .jp-text {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 4rem;
+            font-weight: 200;
+            color: var(--gold);
+            opacity: 0.6;
+            line-height: 1.4;
+        }
+        .about-corner {
+            position: absolute;
+            width: 30px; height: 30px;
+            border-color: var(--gold);
+            border-style: solid;
+            opacity: 0.5;
+        }
+        .about-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .about-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+        .about-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+        .about-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+        .about-badge {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background: var(--red);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .about-badge .num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--white);
+            line-height: 1;
+        }
+        .about-badge .lbl { font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(255,255,255,0.8); }
+
+        .about-text { padding-top: 20px; }
+        .about-text .section-title { margin-bottom: 30px; }
+        .about-text p {
+            font-size: 1rem;
+            line-height: 1.85;
+            color: var(--cream-dim);
+            margin-bottom: 24px;
+        }
+
+        .about-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(201,168,76,0.15);
+        }
+        .stat-item { }
+        .stat-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--white);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-top: 6px;
+        }
+
+        /* ─── MENU ─── */
+        .menu { background: var(--black); }
+        .menu-header { text-align: center; margin-bottom: 80px; }
+        .menu-header .section-title { margin-bottom: 16px; }
+        .menu-header p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+        }
+
+        .menu-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 60px;
+            border-bottom: 1px solid rgba(201,168,76,0.15);
+        }
+        .menu-tab {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            padding: 16px 32px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .menu-tab.active { color: var(--gold); }
+        .menu-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; left: 0; right: 0;
+            height: 2px;
+            background: var(--gold);
+        }
+        .menu-tab:hover { color: var(--cream); }
+
+        .menu-panel { display: none; }
+        .menu-panel.active { display: block; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+        }
+
+        .menu-item {
+            background: rgba(255,255,255,0.018);
+            padding: 28px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            transition: background 0.3s;
+            border-left: 2px solid transparent;
+        }
+        .menu-item:hover {
+            background: rgba(181,25,43,0.06);
+            border-left-color: var(--red);
+        }
+
+        .menu-item-info {}
+        .menu-item-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+        .menu-item-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+        .menu-item-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 300;
+            color: var(--gold);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .menu-note {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--gray);
+            font-size: 0.82rem;
+            font-style: italic;
+            letter-spacing: 0.05em;
+        }
+
+        /* ─── EXPERIENCE ─── */
+        .experience {
+            background: var(--deep);
+            padding: 100px 0;
+        }
+        .exp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            margin-top: 70px;
+        }
+        .exp-card {
+            padding: 50px 40px;
+            background: rgba(255,255,255,0.02);
+            text-align: center;
+            transition: background 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .exp-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--red), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .exp-card:hover { background: rgba(181,25,43,0.04); }
+        .exp-card:hover::before { opacity: 1; }
+
+        .exp-icon {
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+            display: block;
+        }
+        .exp-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--white);
+            margin-bottom: 14px;
+        }
+        .exp-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            color: var(--gray);
+        }
+
+        /* ─── REVIEWS ─── */
+        .reviews { background: var(--black); }
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 70px;
+        }
+        .overall-score {
+            text-align: right;
+        }
+        .score-big {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 5rem;
+            font-weight: 300;
+            color: var(--white);
+            line-height: 1;
+        }
+        .score-stars { color: var(--gold); font-size: 1.1rem; margin: 8px 0; }
+        .score-count { font-size: 0.78rem; color: var(--gray); letter-spacing: 0.1em; }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        .review-card {
+            background: rgba(255,255,255,0.02);
+            padding: 40px 36px;
+            position: relative;
+            transition: background 0.3s;
+        }
+        .review-card:hover { background: rgba(255,255,255,0.035); }
+
+        .review-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            color: var(--red);
+            opacity: 0.3;
+            line-height: 0.5;
+            margin-bottom: 20px;
+        }
+        .review-text {
+            font-size: 0.92rem;
+            line-height: 1.8;
+            color: var(--cream-dim);
+            margin-bottom: 28px;
+            font-style: italic;
+        }
+        .review-stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 16px; }
+        .review-author {
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+        .review-date {
+            font-size: 0.72rem;
+            color: rgba(107,97,89,0.6);
+            margin-top: 4px;
+        }
+
+        /* ─── LOCATION / HOURS ─── */
+        .info-section {
+            background: var(--deep);
+            padding: 0;
+        }
+        .info-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 500px;
+        }
+
+        .info-block {
+            padding: 100px 80px;
+        }
+        .info-block:first-child {
+            border-right: 1px solid rgba(201,168,76,0.1);
+        }
+
+        .info-block .section-label { margin-bottom: 10px; }
+        .info-block .section-title { font-size: 2.5rem; margin-bottom: 40px; }
+
+        .hours-list { list-style: none; }
+        .hours-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(201,168,76,0.08);
+            font-size: 0.9rem;
+        }
+        .hours-day { color: var(--cream-dim); letter-spacing: 0.05em; }
+        .hours-time { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1rem; }
+        .hours-item.today .hours-day { color: var(--white); font-weight: 500; }
+        .hours-item.today .hours-time { color: var(--red-light); }
+
+        .address-block { margin-bottom: 40px; }
+        .address-block p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--cream-dim);
+        }
+        .address-block a {
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 0.82rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(201,168,76,0.4);
+            padding-bottom: 2px;
+            transition: border-color 0.3s, color 0.3s;
+            display: inline-block;
+            margin-top: 16px;
+        }
+        .address-block a:hover { color: var(--white); border-color: var(--white); }
+
+        .price-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(181,25,43,0.1);
+            border: 1px solid rgba(181,25,43,0.3);
+            padding: 12px 24px;
+            margin-top: 30px;
+        }
+        .price-badge span { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--cream-dim); }
+        .price-badge strong {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: var(--gold);
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--black);
+            border-top: 1px solid rgba(201,168,76,0.1);
+            padding: 60px 0 40px;
+        }
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--white);
+        }
+        .footer-logo span { color: var(--red); }
+
+        .footer-jp {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.85rem;
+            color: var(--gold);
+            opacity: 0.4;
+            letter-spacing: 0.3em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+        .footer-links a {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover { color: var(--cream); }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.04);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-bottom p {
+            font-size: 0.72rem;
+            color: rgba(107,97,89,0.6);
+            letter-spacing: 0.08em;
+        }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes heroIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        @keyframes scrollLine {
+            0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+            50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+            51% { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+        }
+
+        /* reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 900px) {
+            nav { padding: 20px 30px; }
+            .nav-links { display: none; }
+            .container { padding: 0 30px; }
+            .about-inner { grid-template-columns: 1fr; gap: 50px; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .exp-grid { grid-template-columns: 1fr; }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .info-inner { grid-template-columns: 1fr; }
+            .info-block { padding: 60px 30px; }
+            .info-block:first-child { border-right: none; border-bottom: 1px solid rgba(201,168,76,0.1); }
+            .reviews-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .footer-inner { flex-direction: column; gap: 20px; text-align: center; }
+            .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+            .hero-jp, .hero-jp-left { display: none; }
+            .scroll-cue { display: none; }
+            section { padding: 80px 0; }
+            .hero-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="gate">
+    <div class="gate-lock">🔒</div>
+    <div class="gate-title">Sushi <span>Love</span></div>
+    <div class="gate-sub">Acces restricționat · Introduceți parola</div>
+    <div class="gate-input-wrap" id="gate-wrap">
+        <input id="gate-input" type="password" placeholder="Parolă..." autocomplete="off" />
+        <button id="gate-btn" title="Intră">&#x2192;</button>
+    </div>
+    <div class="gate-error" id="gate-error">Parolă incorectă. Încearcă din nou.</div>
+    <div class="gate-jp">寿司 愛 · 秘密</div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+    <a href="#" class="nav-logo">Sushi <span>Love</span></a>
+    <ul class="nav-links">
+        <li><a href="#despre">Despre</a></li>
+        <li><a href="#meniu">Meniu</a></li>
+        <li><a href="#recenzii">Recenzii</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#contact" class="nav-cta">Rezervă</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-waves"></div>
+    <div class="hero-jp">寿司 愛 日本料理</div>
+    <div class="hero-jp hero-jp-left">新鮮 美味 Reșița</div>
+
+    <div class="hero-content">
+        <div class="hero-tag">Restaurant Japonez · Reșița</div>
+        <h1 class="hero-title">
+            <span class="line1">Sushi</span>
+            <span class="line2">Love</span>
+        </h1>
+        <p class="hero-sub">寿司の愛</p>
+        <div class="hero-actions">
+            <a href="#meniu" class="btn-primary">Explorează Meniul</a>
+            <a href="#contact" class="btn-ghost">Program & Locație</a>
+        </div>
+    </div>
+
+    <div class="hero-rating">
+        <div class="stars">★★★★★</div>
+        <div class="score">5.0</div>
+        <div class="count">10 recenzii Google</div>
+    </div>
+
+    <div class="scroll-cue">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="despre">
+    <div class="container">
+        <div class="about-inner">
+            <div class="about-visual reveal">
+                <div class="about-frame">
+                    <div class="about-corner tl"></div>
+                    <div class="about-corner tr"></div>
+                    <div class="about-corner bl"></div>
+                    <div class="about-corner br"></div>
+                    <div class="about-frame-inner">
+                        <div class="jp-text">
+                            寿司<br>愛
+                        </div>
+                    </div>
+                </div>
+                <div class="about-badge">
+                    <span class="num">5.0</span>
+                    <span class="lbl">Rating</span>
+                </div>
+            </div>
+
+            <div class="about-text reveal">
+                <span class="section-label">Povestea noastră</span>
+                <h2 class="section-title">Arta <em>autentică</em><br>a sushi-ului</h2>
+                <p>
+                    La Sushi Love, fiecare rulou este o operă de artă. Folosim ingrediente proaspete selectate cu grijă și tehnici japoneze tradiționale pentru a crea experiențe culinare de neuitat.
+                </p>
+                <p>
+                    Atmosfera noastră caldă și intimă, ospitalitatea sinceră și calitatea desăvârșită a preparatelor ne-au adus un rating perfect de 5 stele de la toți clienții noștri. Veniți să descoperiți de ce Reșița s-a îndrăgostit de sushi.
+                </p>
+                <div class="about-stats">
+                    <div class="stat-item">
+                        <div class="stat-num">5.0</div>
+                        <div class="stat-label">Rating perfect</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">40–60</div>
+                        <div class="stat-label">Lei per persoană</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">100%</div>
+                        <div class="stat-label">Clienți mulțumiți</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider reveal"><div class="divider-line"></div><div class="divider-icon">✦</div><div class="divider-line"></div></div>
+
+<!-- MENU -->
+<section class="menu" id="meniu">
+    <div class="container">
+        <div class="menu-header reveal">
+            <span class="section-label">Bucătărie Japoneză</span>
+            <h2 class="section-title">Meniul <em>nostru</em></h2>
+            <p>Preparate fresh, cu ingrediente de calitate superioară</p>
+        </div>
+
+        <div class="menu-tabs">
+            <button class="menu-tab active" onclick="showTab('rolls')">Rolls Clasice</button>
+            <button class="menu-tab" onclick="showTab('nigiri')">Nigiri & Sashimi</button>
+            <button class="menu-tab" onclick="showTab('special')">Specialități</button>
+            <button class="menu-tab" onclick="showTab('extras')">Supe & Extra</button>
+        </div>
+
+        <div class="menu-panel active" id="tab-rolls">
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">California Roll</div>
+                        <div class="menu-item-desc">Crab, avocado, castraveți, susan</div>
+                    </div>
+                    <div class="menu-item-price">32 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Philadelphia Roll</div>
+                        <div class="menu-item-desc">Somon, cream cheese, castraveți</div>
+                    </div>
+                    <div class="menu-item-price">38 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Spicy Tuna Roll</div>
+                        <div class="menu-item-desc">Ton, sos spicy mayo, castraveți</div>
+                    </div>
+                    <div class="menu-item-price">40 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Dragon Roll</div>
+                        <div class="menu-item-desc">Creveți tempura, avocado, sos de stridii</div>
+                    </div>
+                    <div class="menu-item-price">48 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Rainbow Roll</div>
+                        <div class="menu-item-desc">California roll acoperit cu somon, ton, avocado</div>
+                    </div>
+                    <div class="menu-item-price">55 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Vegetarian Roll</div>
+                        <div class="menu-item-desc">Avocado, castraveți, morcov, spanac</div>
+                    </div>
+                    <div class="menu-item-price">28 lei</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-panel" id="tab-nigiri">
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Nigiri Somon</div>
+                        <div class="menu-item-desc">Felie de somon proaspăt pe orez</div>
+                    </div>
+                    <div class="menu-item-price">18 lei / 2 buc</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Nigiri Ton</div>
+                        <div class="menu-item-desc">Felie de ton roșu pe orez</div>
+                    </div>
+                    <div class="menu-item-price">20 lei / 2 buc</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Sashimi Mix</div>
+                        <div class="menu-item-desc">Somon, ton, doradă – 9 felii</div>
+                    </div>
+                    <div class="menu-item-price">55 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Nigiri Creveți</div>
+                        <div class="menu-item-desc">Creveți fierți pe orez cu wasabi</div>
+                    </div>
+                    <div class="menu-item-price">18 lei / 2 buc</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-panel" id="tab-special">
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Love Roll ★</div>
+                        <div class="menu-item-desc">Specialitatea casei – somon, avocado, tobiko, sos special</div>
+                    </div>
+                    <div class="menu-item-price">60 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Volcano Roll</div>
+                        <div class="menu-item-desc">Gratinăm cu sos spicy, crab, mayo</div>
+                    </div>
+                    <div class="menu-item-price">55 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Tempura Ebi Roll</div>
+                        <div class="menu-item-desc">Creveți tempura crocanți, avocado, sos ponzu</div>
+                    </div>
+                    <div class="menu-item-price">50 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Baked Salmon Roll</div>
+                        <div class="menu-item-desc">Somon copt, cream cheese, ceapă verde</div>
+                    </div>
+                    <div class="menu-item-price">52 lei</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-panel" id="tab-extras">
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Miso Soup</div>
+                        <div class="menu-item-desc">Supă tradițională japoneză cu tofu și alge</div>
+                    </div>
+                    <div class="menu-item-price">15 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Edamame</div>
+                        <div class="menu-item-desc">Boabe de soia fierte, sare de mare</div>
+                    </div>
+                    <div class="menu-item-price">18 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Gyoza (6 buc)</div>
+                        <div class="menu-item-desc">Dumpling japonez cu pui și legume</div>
+                    </div>
+                    <div class="menu-item-price">28 lei</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <div class="menu-item-name">Orez Japonez</div>
+                        <div class="menu-item-desc">Orez sushi condimentat</div>
+                    </div>
+                    <div class="menu-item-price">12 lei</div>
+                </div>
+            </div>
+        </div>
+
+        <p class="menu-note reveal">* Meniu orientativ. Prețurile pot varia. Vă rugăm să confirmați disponibilitatea cu echipa noastră.</p>
+    </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience">
+    <div class="container">
+        <div style="text-align:center;" class="reveal">
+            <span class="section-label">De ce Sushi Love</span>
+            <h2 class="section-title">O <em>experiență</em> completă</h2>
+        </div>
+        <div class="exp-grid">
+            <div class="exp-card reveal">
+                <span class="exp-icon">🐟</span>
+                <div class="exp-title">Ingrediente Proaspete</div>
+                <p class="exp-text">Selectăm zilnic cei mai proaspeți pești și ingrediente pentru a garanta savoarea autentică a fiecărui preparat.</p>
+            </div>
+            <div class="exp-card reveal">
+                <span class="exp-icon">🏮</span>
+                <div class="exp-title">Atmosferă Intimă</div>
+                <p class="exp-text">Un spațiu mic, curat și primitor — perfect pentru o cină romantică sau o ieșire cu prietenii. Clienții noștri adoră ambianța caldă.</p>
+            </div>
+            <div class="exp-card reveal">
+                <span class="exp-icon">🛵</span>
+                <div class="exp-title">Și La Pachet</div>
+                <p class="exp-text">Nu ai timp să stai? Comanda ta este pregătită cu aceeași grijă și pentru ridicare sau livrare. Excelent și la pachet!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="recenzii">
+    <div class="container">
+        <div class="reviews-header reveal">
+            <div>
+                <span class="section-label">Clienții noștri</span>
+                <h2 class="section-title">Ce spun <em>ei</em></h2>
+            </div>
+            <div class="overall-score">
+                <div class="score-big">5.0</div>
+                <div class="score-stars">★★★★★</div>
+                <div class="score-count">10 recenzii Google Maps</div>
+            </div>
+        </div>
+
+        <div class="reviews-grid">
+            <div class="review-card reveal">
+                <div class="review-quote">"</div>
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">Absolut delicios! Mâncare: 5, Serviciu: 5. O experiență pe care o voi repeta cu siguranță.</p>
+                <div class="review-author">Lavinia Baldi</div>
+                <div class="review-date">acum 4 săptămâni</div>
+            </div>
+            <div class="review-card reveal">
+                <div class="review-quote">"</div>
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">A fost delicios! Locul este mic, dar curat și cu o atmosferă plăcută. Chelnerul a fost amabil. Mulțumim! Vom reveni. Am luat și la pachet — excelent!</p>
+                <div class="review-author">Ksu Stirban</div>
+                <div class="review-date">acum 2 săptămâni · Ghid Local</div>
+            </div>
+            <div class="review-card reveal">
+                <div class="review-quote">"</div>
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">Cel mai bun sushi din Reșița! Calitate excelentă, porții generoase și personal extrem de amabil. Recomand cu căldură tuturor!</p>
+                <div class="review-author">Mihaela Titiriga</div>
+                <div class="review-date">acum 2 săptămâni</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- INFO / CONTACT -->
+<section class="info-section" id="contact">
+    <div class="info-inner">
+        <div class="info-block reveal">
+            <span class="section-label">Program de funcționare</span>
+            <h2 class="section-title">Orele <em>noastre</em></h2>
+            <ul class="hours-list">
+                <li class="hours-item"><span class="hours-day">Luni</span><span class="hours-time">12:00 – 23:00</span></li>
+                <li class="hours-item"><span class="hours-day">Marți</span><span class="hours-time">12:00 – 23:00</span></li>
+                <li class="hours-item"><span class="hours-day">Miercuri</span><span class="hours-time">12:00 – 23:00</span></li>
+                <li class="hours-item"><span class="hours-day">Joi</span><span class="hours-time">12:00 – 23:00</span></li>
+                <li class="hours-item"><span class="hours-day">Vineri</span><span class="hours-time">12:00 – 23:00</span></li>
+                <li class="hours-item today"><span class="hours-day">Sâmbătă ← azi</span><span class="hours-time">12:00 – 23:00</span></li>
+                <li class="hours-item"><span class="hours-day">Duminică</span><span class="hours-time">12:00 – 23:00</span></li>
+            </ul>
+            <div class="price-badge" style="margin-top:36px;">
+                <span>Preț mediu per persoană</span>
+                <strong>40 – 60 lei</strong>
+            </div>
+        </div>
+
+        <div class="info-block reveal">
+            <span class="section-label">Locație & Contact</span>
+            <h2 class="section-title">Găsește-<em>ne</em></h2>
+            <div class="address-block">
+                <p>
+                    Strada Ion Luca Caragiale 5<br>
+                    320003 Reșița<br>
+                    Caraș-Severin, România
+                </p>
+                <a href="https://maps.app.goo.gl/mpjYU393UGkWdjHF8" target="_blank">→ Deschide în Google Maps</a>
+            </div>
+            <div class="address-block" style="margin-top:30px;">
+                <p style="font-size:0.85rem; color: var(--gray); line-height:1.7;">
+                    Acceptăm comenzi și <strong style="color:var(--cream-dim)">la pachet</strong>.<br>
+                    Rezervări la masă — sunați-ne sau treceți pe la noi.
+                </p>
+            </div>
+            <!-- Embedded map placeholder -->
+            <div style="margin-top:30px; border:1px solid rgba(201,168,76,0.2); overflow:hidden; height:200px; position:relative;">
+                <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2736.8!2d21.8875!3d45.3010!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x474dcb1a3f7c0001%3A0x1!2sSushi+Love+Re%C8%99i%C8%9Ba!5e0!3m2!1sro!2sro!4v1"
+                        width="100%" height="200" style="border:0; filter: invert(90%) hue-rotate(180deg);"
+                        allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="footer-inner">
+            <div>
+                <div class="footer-logo">Sushi <span>Love</span></div>
+                <div class="footer-jp" style="margin-top:8px;">寿司の愛 · Reșița</div>
+            </div>
+            <ul class="footer-links">
+                <li><a href="#despre">Despre</a></li>
+                <li><a href="#meniu">Meniu</a></li>
+                <li><a href="#recenzii">Recenzii</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Sushi Love · Strada Ion Luca Caragiale 5, Reșița</p>
+            <p>Restaurant Japonez · 5.0 ★ Google Maps</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // ─── PASSWORD GATE LOGIC ───
+    const gate = document.getElementById('gate');
+    const gateInput = document.getElementById('gate-input');
+    const gateBtn = document.getElementById('gate-btn');
+    const gateWrap = document.getElementById('gate-wrap');
+    const gateError = document.getElementById('gate-error');
+
+    function tryUnlock() {
+        if (gateInput.value === PAROLA) {
+            gate.classList.add('hide');
+            setTimeout(() => gate.style.display = 'none', 650);
+        } else {
+            gateWrap.classList.add('error');
+            gateError.classList.add('show');
+            gateInput.value = '';
+            setTimeout(() => {
+                gateWrap.classList.remove('error');
+                gateError.classList.remove('show');
+            }, 1800);
+        }
+    }
+
+    if (!PAROLA_ACTIVA) {
+        gate.style.display = 'none';
+    } else {
+        gateBtn.addEventListener('click', tryUnlock);
+        gateInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+        setTimeout(() => gateInput.focus(), 200);
+    }
+    // ──────────────────────────────
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Menu tabs
+    function showTab(id) {
+        document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + id).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => entry.target.classList.add('visible'), i * 80);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
